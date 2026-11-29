@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Users, ClipboardList, Package, RefreshCw, LogOut, Shield, Wallet } from "lucide-react";
+import { LayoutDashboard, Users, ClipboardList, Package, RefreshCw, LogOut, Shield, Wallet, Mail } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +13,7 @@ const links = [
   { href: "/admin/orders", label: "Orders", icon: ClipboardList },
   { href: "/admin/funding", label: "Funding", icon: Wallet },
   { href: "/admin/users", label: "Users", icon: Users },
+  { href: "/admin/email", label: "Email", icon: Mail },
   { href: "/admin/upstream", label: "Upstream", icon: RefreshCw },
 ];
 

@@ -6,6 +6,11 @@ type MailMessage = {
   text: string;
 };
 
+export type AdminBroadcastResult = {
+  accepted: string[];
+  rejected: string[];
+};
+
 function createTransport() {
   const host = process.env.SMTP_HOST;
   const port = Number(process.env.SMTP_PORT || 587);
@@ -56,6 +61,42 @@ async function sendMail(message: MailMessage) {
       command: typeof details?.command === "string" ? details.command : undefined,
       message: typeof details?.message === "string" ? details.message.slice(0, 300) : "Unknown SMTP error",
     });
+  }
+}
+
+export async function sendAdminBroadcast(input: {
+  recipients: string[];
+  subject: string;
+  text: string;
+}): Promise<AdminBroadcastResult> {
+  const from = process.env.SMTP_FROM;
+  const transport = createTransport();
+  if (!from || !transport) throw new Error("Email sending is not configured");
+  if (input.recipients.length === 0) throw new Error("No recipients selected");
+
+  try {
+    const result = await transport.sendMail({
+      from: `${process.env.SMTP_FROM_NAME || "AcctMarket"} <${from}>`,
+      to: "undisclosed-recipients:;",
+      bcc: input.recipients,
+      subject: input.subject,
+      text: input.text,
+    });
+    return {
+      accepted: result.accepted.map(String),
+      rejected: result.rejected.map(String),
+    };
+  } catch (error) {
+    const details = error && typeof error === "object"
+      ? error as { code?: unknown; responseCode?: unknown; command?: unknown; message?: unknown }
+      : null;
+    console.error("Admin broadcast email failed", {
+      code: typeof details?.code === "string" ? details.code : undefined,
+      responseCode: typeof details?.responseCode === "number" ? details.responseCode : undefined,
+      command: typeof details?.command === "string" ? details.command : undefined,
+      message: typeof details?.message === "string" ? details.message.slice(0, 300) : "Unknown SMTP error",
+    });
+    throw new Error("Brevo could not accept the email. Check server logs and Brevo transactional logs.");
   }
 }
 
