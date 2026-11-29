@@ -59,6 +59,30 @@ async function sendMail(message: MailMessage) {
   }
 }
 
+export async function notifyAdminOfSignup(input: {
+  name: string;
+  email: string;
+  createdAt: Date;
+}) {
+  const to = process.env.MANUAL_TRANSFER_ALERT_EMAIL;
+  if (!to) {
+    console.warn("Signup alert skipped: MANUAL_TRANSFER_ALERT_EMAIL is not configured");
+    return;
+  }
+
+  await sendMail({
+    to,
+    subject: "New user signup",
+    text: [
+      "A new user has created an account.",
+      "",
+      `Name: ${input.name}`,
+      `Email: ${input.email}`,
+      `Signed up: ${input.createdAt.toLocaleString("en-NG", { timeZone: "Africa/Lagos" })}`,
+    ].join("\n"),
+  });
+}
+
 export async function notifyAdminOfFunding(input: {
   amount: number;
   senderName: string;

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
+import { notifyAdminOfSignup } from "@/lib/mailer";
 
 export async function POST(req: NextRequest) {
   try {
@@ -12,8 +13,13 @@ export async function POST(req: NextRequest) {
     const referralCode = Math.random().toString(36).slice(2, 8).toUpperCase();
     const user = await prisma.user.create({
       data: { name, email, password: hashed, referralCode },
-      select: { id: true, name: true, email: true },
+      select: { id: true, name: true, email: true, createdAt: true },
     });
-    return NextResponse.json({ user }, { status: 201 });
+    await notifyAdminOfSignup({
+      name: user.name || "New user",
+      email: user.email,
+      createdAt: user.createdAt,
+    });
+    return NextResponse.json({ user: { id: user.id, name: user.name, email: user.email } }, { status: 201 });
   } catch { return NextResponse.json({ error: "Server error" }, { status: 500 }); }
 }
