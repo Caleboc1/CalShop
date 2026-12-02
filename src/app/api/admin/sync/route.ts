@@ -145,15 +145,15 @@ export async function POST(req: NextRequest) {
       await prisma.$executeRaw(Prisma.sql`
         UPDATE "Product" AS product
         SET
-          "categoryId" = imported."categoryId",
-          "name" = imported."name",
-          "description" = imported."description",
-          "price" = imported."price",
-          "upstreamPrice" = imported."upstreamPrice",
-          "stockCount" = imported."stockCount",
-          "minOrder" = imported."minOrder",
-          "maxOrder" = imported."maxOrder",
-          "isActive" = imported."isActive",
+          "categoryId" = imported."categoryId"::text,
+          "name" = imported."name"::text,
+          "description" = imported."description"::text,
+          "price" = imported."price"::double precision,
+          "upstreamPrice" = imported."upstreamPrice"::double precision,
+          "stockCount" = imported."stockCount"::integer,
+          "minOrder" = imported."minOrder"::integer,
+          "maxOrder" = imported."maxOrder"::integer,
+          "isActive" = imported."isActive"::boolean,
           "updatedAt" = CURRENT_TIMESTAMP
         FROM (VALUES ${Prisma.join(values)}) AS imported(
           "id", "categoryId", "name", "description", "price", "upstreamPrice",
