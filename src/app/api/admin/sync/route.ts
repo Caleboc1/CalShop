@@ -1,6 +1,7 @@
 // app/api/admin/sync/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
+import { Prisma } from "@prisma/client";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getCategoriesAndProducts } from "@/lib/acctshop";
@@ -128,7 +129,38 @@ export async function POST(req: NextRequest) {
       await prisma.product.createMany({ data: batch as any[] });
     }
     for (const batch of chunks(updateRows, BATCH_SIZE)) {
-      await Promise.all(batch.map(({ id, data }) => prisma.product.update({ where: { id }, data: data as any })));
+      const values = batch.map(({ id, data }) => Prisma.sql`(
+        ${id},
+        ${data.categoryId as string},
+        ${data.name as string},
+        ${data.description as string},
+        ${data.price as number},
+        ${data.upstreamPrice as number},
+        ${data.stockCount as number},
+        ${data.minOrder as number},
+        ${data.maxOrder as number},
+        ${data.isActive as boolean}
+      )`);
+
+      await prisma.$executeRaw(Prisma.sql`
+        UPDATE "Product" AS product
+        SET
+          "categoryId" = imported."categoryId",
+          "name" = imported."name",
+          "description" = imported."description",
+          "price" = imported."price",
+          "upstreamPrice" = imported."upstreamPrice",
+          "stockCount" = imported."stockCount",
+          "minOrder" = imported."minOrder",
+          "maxOrder" = imported."maxOrder",
+          "isActive" = imported."isActive",
+          "updatedAt" = CURRENT_TIMESTAMP
+        FROM (VALUES ${Prisma.join(values)}) AS imported(
+          "id", "categoryId", "name", "description", "price", "upstreamPrice",
+          "stockCount", "minOrder", "maxOrder", "isActive"
+        )
+        WHERE product."id" = imported."id"
+      `);
     }
 
     let deactivated = 0;

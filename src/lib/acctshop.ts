@@ -32,12 +32,16 @@ async function get(endpoint: string, params?: Record<string, string>) {
 // Get categories and products (products.php returns both)
 export async function getCategoriesAndProducts() {
   const data = await get("products.php");
-  
+
+  if (!Array.isArray(data.categories)) {
+    throw new Error("Acctshop products response format changed: expected a categories array");
+  }
+
   const categories = data.categories.map((cat: any) => ({
     ...cat,
     products: (cat.products || []).map((p: any) => ({
       ...p,
-      price: normalizePrice(p.price), // ← normalize here
+      price: normalizePrice(p.price),
     })),
   }));
 
