@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { formatNGN } from "@/lib/utils";
-import { Search, ShoppingBag, Package, ChevronRight } from "lucide-react";
+import { Search, ShoppingBag, Package, ChevronRight, SlidersHorizontal } from "lucide-react";
 import { DashboardMobileNav } from "@/components/dashboard/DashboardMobileNav";
 
 export default function ShopPage() {
@@ -13,6 +13,8 @@ export default function ShopPage() {
   const [filtered, setFiltered] = useState<any[]>([]);
   const [selectedCat, setSelectedCat] = useState("all");
   const [search, setSearch] = useState("");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -30,8 +32,12 @@ export default function ShopPage() {
     let res = products;
     if (selectedCat !== "all") res = res.filter((p: any) => p.categoryId === selectedCat);
     if (search) res = res.filter((p: any) => p.name.toLowerCase().includes(search.toLowerCase()));
+    const minimum = minPrice.trim() ? Number(minPrice) : null;
+    const maximum = maxPrice.trim() ? Number(maxPrice) : null;
+    if (minimum !== null && Number.isFinite(minimum)) res = res.filter((p: any) => Number(p.price) >= minimum);
+    if (maximum !== null && Number.isFinite(maximum)) res = res.filter((p: any) => Number(p.price) <= maximum);
     setFiltered(res);
-  }, [selectedCat, search, products]);
+  }, [selectedCat, search, minPrice, maxPrice, products]);
 
   const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "AcctMarket";
 
@@ -94,10 +100,33 @@ export default function ShopPage() {
 
           {/* Products */}
           <div className="min-w-0 flex-1">
-            <div className="relative mb-5">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search products..."
-                className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-green-400 bg-white" />
+            <div className="mb-5 space-y-3 rounded-xl border border-gray-200 bg-white p-3 sm:p-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search products..."
+                  className="w-full rounded-lg border border-gray-200 bg-white py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:border-green-400" />
+              </div>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                <div className="flex items-center gap-2 text-sm font-semibold text-gray-700 sm:mr-1">
+                  <SlidersHorizontal className="h-4 w-4 text-gray-500" />
+                  <span>Price range (NGN)</span>
+                </div>
+                <label className="min-w-0 flex-1">
+                  <span className="mb-1 block text-xs text-gray-500">Minimum</span>
+                  <input type="number" min="0" step="100" inputMode="numeric" value={minPrice} onChange={e => setMinPrice(e.target.value)} placeholder="No minimum"
+                    className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:border-green-400" />
+                </label>
+                <label className="min-w-0 flex-1">
+                  <span className="mb-1 block text-xs text-gray-500">Maximum</span>
+                  <input type="number" min="0" step="100" inputMode="numeric" value={maxPrice} onChange={e => setMaxPrice(e.target.value)} placeholder="No maximum"
+                    className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:border-green-400" />
+                </label>
+                {(minPrice || maxPrice) && (
+                  <button type="button" onClick={() => { setMinPrice(""); setMaxPrice(""); }} className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100">
+                    Clear price
+                  </button>
+                )}
+              </div>
             </div>
 
             {loading ? (
