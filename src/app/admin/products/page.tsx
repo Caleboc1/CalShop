@@ -15,7 +15,7 @@ export default function AdminProductsPage() {
     setLoading(true);
     const [prods, cats] = await Promise.all([
       fetch("/api/admin/products").then(r => r.json()),
-      fetch("/api/categories").then(r => r.json()),
+      fetch("/api/admin/categories").then(r => r.json()),
     ]);
     setProducts(prods || []); setCategories(cats || []); setLoading(false);
   }

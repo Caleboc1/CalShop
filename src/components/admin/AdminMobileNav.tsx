@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Users, ClipboardList, Package, RefreshCw, Wallet, Mail } from "lucide-react";
+import { LayoutDashboard, Users, ClipboardList, Package, RefreshCw, Wallet, Mail, Tags } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/products", label: "Products", icon: Package },
+  { href: "/admin/categories", label: "Categories", icon: Tags },
   { href: "/admin/orders", label: "Orders", icon: ClipboardList },
   { href: "/admin/funding", label: "Funding", icon: Wallet },
   { href: "/admin/users", label: "Users", icon: Users },

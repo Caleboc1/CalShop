@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Users, ClipboardList, Package, RefreshCw, LogOut, Shield, Wallet, Mail } from "lucide-react";
+import { LayoutDashboard, Users, ClipboardList, Package, RefreshCw, LogOut, Shield, Wallet, Mail, Tags } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +10,7 @@ const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "AcctMarket";
 const links = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/products", label: "Products", icon: Package },
+  { href: "/admin/categories", label: "Categories", icon: Tags },
   { href: "/admin/orders", label: "Orders", icon: ClipboardList },
   { href: "/admin/funding", label: "Funding", icon: Wallet },
   { href: "/admin/users", label: "Users", icon: Users },

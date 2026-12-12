@@ -12,7 +12,7 @@ export async function GET(
     include: { category: true },
   });
   
-  if (!product) {
+  if (!product || !product.isActive || product.category?.isActive === false) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
   
