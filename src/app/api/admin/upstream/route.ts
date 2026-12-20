@@ -24,9 +24,9 @@ export async function GET() {
       account 
     });
   } catch (error) {
-    console.error("Acctshop API error:", error);
+    console.error("Acctport API error:", error);
     return NextResponse.json(
-      { error: "Failed to fetch data from Acctshop", details: error instanceof Error ? error.message : String(error) },
+      { error: "Failed to fetch data from Acctport", details: error instanceof Error ? error.message : String(error) },
       { status: 500 }
     );
   }

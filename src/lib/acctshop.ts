@@ -1,6 +1,6 @@
-// lib/acctshop.ts
+// lib/acctshop.ts (Acctport API client)
 const API_KEY = process.env.ACCTSHOP_API_KEY!;
-const BASE_URL = process.env.ACCTSHOP_API_URL || "https://acctshop.com/api";
+const BASE_URL = process.env.ACCTSHOP_API_URL || "https://acctport.com/api";
 
 export function normalizePrice(raw: string | number): number {
   return parseFloat(String(raw)) / 100;
@@ -17,13 +17,26 @@ async function get(endpoint: string, params?: Record<string, string>) {
     });
   }
   
-  const res = await fetch(url.toString(), { cache: "no-store", signal: AbortSignal.timeout(55_000) });
-  if (!res.ok) throw new Error(`Acctshop API error: HTTP ${res.status} from ${url.pathname}`);
+  let res: Response;
+  try {
+    res = await fetch(url.toString(), { cache: "no-store", signal: AbortSignal.timeout(55_000) });
+  } catch (err) {
+    const cause = err instanceof Error ? err.message : String(err);
+    const host = url.hostname;
+    if (/ENOTFOUND|EAI_AGAIN|getaddrinfo/i.test(cause)) {
+      throw new Error(`Cannot reach Acctport: ${host} does not resolve in DNS`);
+    }
+    if (err instanceof Error && err.name === "TimeoutError") {
+      throw new Error(`Acctport request timed out after 55s (${host}${url.pathname})`);
+    }
+    throw new Error(`Cannot reach Acctport (${host}): ${cause}`);
+  }
+  if (!res.ok) throw new Error(`Acctport API error: HTTP ${res.status} from ${url.pathname}`);
   let data;
   try {
     data = await res.json();
   } catch {
-    throw new Error(`Acctshop returned invalid JSON from ${url.pathname}`);
+    throw new Error(`Acctport returned invalid JSON from ${url.pathname}`);
   }
   if (data.status !== "success") throw new Error(data.msg || "API request failed");
   return data;
@@ -34,7 +47,7 @@ export async function getCategoriesAndProducts() {
   const data = await get("products.php");
 
   if (!Array.isArray(data.categories)) {
-    throw new Error("Acctshop products response format changed: expected a categories array");
+    throw new Error("Acctport products response format changed: expected a categories array");
   }
 
   const categories = data.categories.map((cat: any) => ({
@@ -74,7 +87,7 @@ export async function getOrderDetail(orderId: string) {
   return get("order.php", { order: orderId });
 }
 
-// Purchase product using Acctshop's documented contract.
+// Purchase product using Acctport's documented contract.
 export async function purchaseProduct(productId: string, quantity: number, coupon?: string) {
   const url = new URL("buy_product", `${BASE_URL.replace(/\/$/, "")}/`);
   url.searchParams.append("action", "buyProduct");

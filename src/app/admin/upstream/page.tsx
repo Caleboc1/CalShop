@@ -20,10 +20,10 @@ export default function UpstreamPage() {
     try {
       const res = await fetch("/api/admin/upstream");
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
+      if (!res.ok) throw new Error(data.details ? `${data.error}: ${data.details}` : data.error);
       setProducts(Array.isArray(data.products) ? data.products : data.products?.data || []);
       setAccount(data.account);
-    } catch (e: any) { setError(e.message || "Failed to fetch from Acctshop"); }
+    } catch (e: any) { setError(e.message || "Failed to fetch from Acctport"); }
     finally { setLoading(false); }
   }
 
@@ -52,7 +52,7 @@ export default function UpstreamPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-gray-900">Acctshop Products</h1>
+          <h1 className="text-2xl font-extrabold text-gray-900">Acctport Products</h1>
           <p className="text-sm text-gray-500 mt-1">Live products from your upstream supplier</p>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
@@ -105,7 +105,7 @@ export default function UpstreamPage() {
         {loading ? (
           <div className="py-20 text-center text-gray-400">
             <RefreshCw className="w-6 h-6 mx-auto mb-3 animate-spin opacity-40" />
-            Fetching from Acctshop...
+            Fetching from Acctport...
           </div>
         ) : filtered.length === 0 ? (
           <div className="py-20 text-center text-gray-400">No products found</div>
